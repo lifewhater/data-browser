@@ -1,0 +1,313 @@
+/* style.css : Headphone Finder */
+
+:root {
+    --bg: #1C1C1C;
+    --surface: #2E2E2E;
+    --ink: #0073D0;
+    --white: #fff;
+    --muted: #6d675e;        /* grey labels and small text */
+    --subtitle: #bdb6aa;     /* header subtitle */
+    --line: #e2ddd4;         /* button and input borders */
+    --accent: #6D9BC3;       /* primary button, focus, switch on */
+    --ok: #1f6b33;           /* success message text */
+    --error: #9a2a1a;        /* error message and delete button */
+    --error-line: #e8c3bc;   /* delete button border */
+    --track: #cfc8bc;        /* switch track when off */
+    --photo-bg: #ece7df;     /* behind product images */
+    --shadow: rgba(0, 0, 0, .3);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* Header */
+.top {
+    background: var(--ink);
+    color: var(--white);
+    padding: 28px 0 24px;
+    margin-bottom: 24px;
+}
+.top h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.02em; }
+.top p { margin: 4px 0 0; color: var(--subtitle); }
+
+h2 { font-size: 1.2rem; margin: 0 0 16px; }
+
+/* Messages */
+.flash {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 0 0 16px;
+    font-weight: 500;
+}
+.flash-ok { background: var(--white); color: var(--ok); }
+.flash-error { background: var(--white); color: var(--error); }
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.small { padding: 6px 12px; font-size: .9rem; }
+.btn.active { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.btn.primary:hover { background: var(--ink); }
+.btn.danger { color: var(--error); border-color: var(--error-line); }
+.btn.danger:hover { background: var(--white); border-color: var(--error); }
+.btn.disabled { opacity: .4; pointer-events: none; }
+
+/* Toolbar */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.toolbar .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { color: var(--muted); font-size: .9rem; margin-right: 4px; }
+.label.sep { margin-left: 12px; }
+
+/* Edit on/off switch */
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+}
+.switch .track {
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--track);
+    position: relative;
+    transition: background .2s;
+}
+.switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 1px 3px var(--shadow);
+    transition: left .2s;
+}
+.switch.on .track { background: var(--accent); }
+.switch.on .knob { left: 23px; }
+
+/* Panels: shared look for the card, grid tiles, empty message and insert form */
+.card, .tile, .empty, .insert {
+    background: var(--surface);
+    border-radius: 14px;
+}
+
+/* Photo boxes: image centered on a light background */
+.photo, .tile-photo {
+    background: var(--photo-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Item card */
+.card {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    overflow: hidden;
+    border: 2px solid transparent;
+}
+.card.editing { border-color: var(--accent); }
+
+.photo { min-height: 300px; }
+.photo img {
+    width: 100%;
+    height: 100%;
+    max-height: 380px;
+    object-fit: contain;
+    display: block;
+}
+
+.details { padding: 24px; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="file"] { display: block; margin-top: 6px; font: inherit; font-size: .9rem; }
+
+/* View mode: the fields look like plain text, not inputs */
+fieldset:disabled input,
+fieldset:disabled select {
+    border-color: transparent;
+    background: transparent;
+    padding: 0;               /* no box padding, so the value sits right under its title */
+    margin-top: 2px;
+    color: var(--ink);
+    -webkit-text-fill-color: var(--ink);
+    font-size: 1rem;          /* every value the same size and weight */
+    font-weight: 500;
+    line-height: 1.5;
+    opacity: 1;
+    appearance: none;
+}
+fieldset:disabled .radio-row input { display: none; }
+fieldset:disabled .radio-row label:not(:has(input:checked)) { display: none; }
+/* Wireless: title on top, value underneath, like the other fields */
+fieldset:disabled .radio-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+fieldset:disabled .radio-row label { font-weight: 500; }
+
+.radio-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+.radio-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 400;
+}
+.radio-row input { accent-color: var(--accent); width: 18px; height: 18px; }
+
+.actions { display: flex; gap: 8px; margin-top: 8px; }
+
+/* Navigation */
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0 12px;
+}
+.counter {
+    padding: 0 12px;
+    color: var(--muted);
+    min-width: 120px;
+    text-align: center;
+}
+.counter strong { color: var(--ink); }
+
+.delete { text-align: center; margin-bottom: 32px; }
+
+/* Grid view: as many 200px+ columns as fit the screen */
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+.tile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--ink);
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: border-color .15s, transform .15s;
+}
+.tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+.tile-body { padding: 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }   /* flex: 1 fills the rest of the card */
+.tile-photo { aspect-ratio: 1/1; overflow: hidden; }   /* overflow keeps tall images from stretching the box */
+.tile-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-brand { color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.tile-model { font-size: 1.05rem; line-height: 1.3; }
+.tile-price { color: var(--white); font-weight: 600; }
+.tile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag {
+    font-size: .75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+}
+
+/* Empty state */
+.empty {
+    padding: 40px 24px;
+    text-align: center;
+    margin-bottom: 32px;
+}
+.empty p { color: var(--muted); margin: 0; }
+
+/* Insert form */
+.insert {
+    padding: 24px;
+    margin-bottom: 24px;
+}
+.insert .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+}
+
+.foot {
+    color: var(--muted);
+    font-size: .85rem;
+    text-align: center;
+    padding-bottom: 32px;
+}
+
+/* Phones */
+@media (max-width: 720px) {
+    .card { grid-template-columns: 1fr; }
+    .photo { min-height: 220px; }
+    .photo img { max-height: 260px; }
+    .insert .grid { grid-template-columns: 1fr; }
+    .nav .btn { padding: 8px 12px; }
+    .counter { width: 100%; order: -1; }
+}
