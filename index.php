@@ -1,45 +1,36 @@
 <?php
-/*
- * index.php
- * Headphone Finder: a data browser for a collection of headphones.
- * Part 1 (PHP) handles sorting and the forms (insert, update, delete).
- * Part 2 (HTML) shows the current item, the buttons and the insert form.
- */
+// Headphone Finder - main page
 session_start();
-require 'db.php';      // gives us $pdo and the database functions
+require 'db.php';
 
-// Go to an item (by its position in the list), show a message, and stop.
-// After every form we redirect like this, so pressing Refresh never repeats the action.
-function redirect($index, $message, $edit = false)
-{
+// redirect after POST so refreshing doesn't resubmit the form
+function redirect($index, $message, $edit = false) {
     $_SESSION['message'] = $message;
     header('Location: index.php?i=' . $index . ($edit ? '&edit=1' : ''));
     exit;
 }
 
-/* ---------- Sorting ---------- */
-// The choice is kept in the session, so it stays while you browse.
+// sort order is saved in the session
 if (isset($_GET['sort'])) {
     $_SESSION['sort'] = $_GET['sort'] === 'brand' ? 'brand' : 'id';
 }
 $sort = $_SESSION['sort'] ?? 'id';
 
-/* ---------- Forms: insert, update, delete ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
-    $index  = (int) ($_POST['index'] ?? 0);
-    $id     = (int) ($_POST['id'] ?? 0);
+    $index = (int) ($_POST['index'] ?? 0);
+    $id = (int) ($_POST['id'] ?? 0);
 
     if ($action === 'delete') {
         $old = getOne($pdo, $id);
         if ($old) {
             deleteItem($pdo, $id);
-            deleteImage($old['image']);     // remove its uploaded picture too
+            deleteImage($old['image']);
         }
         redirect($index, ['ok', 'Item deleted.']);
     }
 
-    // Insert and update both use the same 5 fields and the image.
+    // insert or update
     [$item, $errors] = readForm($_POST);
     $image = uploadImage();
     if ($image === false) {
@@ -58,32 +49,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$old) {
             redirect($index, ['error', 'That item no longer exists.']);
         }
-        $item['image'] = $image ?? $old['image'];   // keep the old image if no new one
+        $item['image'] = $image ?? $old['image'];  // no new upload = keep old image
         updateItem($pdo, $id, $item);
         if ($image) {
-            deleteImage($old['image']);             // the old picture is replaced
+            deleteImage($old['image']);
         }
         $message = 'Changes saved.';
     }
 
-    // Show the item we just added or edited: find its position in the sorted list.
+    // jump to wherever the item ended up in the sorted list
     $ids = array_column(getAll($pdo, $sort), 'id');
     redirect(array_search($id, $ids), ['ok', $message]);
 }
 
-/* ---------- Load the collection and pick the current item ---------- */
 $items = getAll($pdo, $sort);
 $total = count($items);
-$last  = max(0, $total - 1);
+$last = max(0, $total - 1);
 
 $index = (int) ($_GET['i'] ?? 0);
-$index = max(0, min($index, $last));      // keep it between 0 and the last item
+$index = max(0, min($index, $last));  // clamp
 
-$current = $items[$index] ?? null;        // null when the collection is empty
-$edit    = $current && isset($_GET['edit']);
-$grid    = ($_GET['view'] ?? '') === 'grid';   // show all items at once
+$current = $items[$index] ?? null;
+$edit = $current && isset($_GET['edit']);
+$grid = ($_GET['view'] ?? '') === 'grid';
 
-// A message from the last action is shown once, then removed.
+// flash message (shows once)
 $message = $_SESSION['message'] ?? null;
 unset($_SESSION['message']);
 ?>
@@ -110,7 +100,6 @@ unset($_SESSION['message']);
         <p class="flash flash-<?= $message[0] ?>"><?= h($message[1]) ?></p>
     <?php endif; ?>
 
-    <!-- Toolbar: view, sorting and the edit toggle -->
     <div class="toolbar">
         <div class="group">
             <span class="label">View</span>
@@ -118,13 +107,11 @@ unset($_SESSION['message']);
             <a class="btn small <?= $grid ? 'active' : '' ?>" href="index.php?view=grid">Grid</a>
 
             <span class="label sep">Sort</span>
-            <!-- In grid mode the sort links keep &view=grid, so you stay in the grid -->
             <a class="btn small <?= $sort === 'id' ? 'active' : '' ?>" href="index.php?sort=id<?= $grid ? '&view=grid' : '' ?>">Default order</a>
             <a class="btn small <?= $sort === 'brand' ? 'active' : '' ?>" href="index.php?sort=brand<?= $grid ? '&view=grid' : '' ?>">Brand A to Z</a>
         </div>
 
         <?php if ($current && !$grid): ?>
-            <!-- The switch links to the opposite state: edit on <-> edit off -->
             <a class="switch <?= $edit ? 'on' : '' ?>" href="index.php?i=<?= $index ?><?= $edit ? '' : '&edit=1' ?>">
                 <span class="track"><span class="knob"></span></span>
                 Edit <?= $edit ? 'on' : 'off' ?>
@@ -133,8 +120,7 @@ unset($_SESSION['message']);
     </div>
 
     <?php if ($current && $grid): ?>
-        <!-- Grid view: one small card per item, in the current sort order.
-             $i is the position in the list, so clicking a card opens that item. -->
+        <!-- grid view -->
         <section class="items-grid">
             <?php foreach ($items as $i => $item): ?>
                 <a class="tile" href="index.php?i=<?= $i ?>">
@@ -154,7 +140,7 @@ unset($_SESSION['message']);
             <?php endforeach; ?>
         </section>
     <?php elseif ($current): ?>
-        <!-- The current item. With edit off, the fieldset is disabled so it is read-only. -->
+        <!-- single item (fieldset is disabled when not editing) -->
         <section class="card <?= $edit ? 'editing' : '' ?>">
             <div class="photo">
                 <img src="<?= h($current['image']) ?>" alt="<?= h($current['brand'] . ' ' . $current['model']) ?>">
@@ -202,7 +188,6 @@ unset($_SESSION['message']);
             </form>
         </section>
 
-        <!-- Navigation. On the first or last item, the buttons that can't be used are faded out. -->
         <nav class="nav">
             <a class="btn <?= $index === 0 ? 'disabled' : '' ?>" href="index.php?i=0">&laquo; First</a>
             <a class="btn <?= $index === 0 ? 'disabled' : '' ?>" href="index.php?i=<?= $index - 1 ?>">&lsaquo; Previous</a>
@@ -224,7 +209,6 @@ unset($_SESSION['message']);
         </section>
     <?php endif; ?>
 
-    <!-- Insert a new item -->
     <section class="insert">
         <h2>Add headphones</h2>
         <form method="post" action="index.php" enctype="multipart/form-data">

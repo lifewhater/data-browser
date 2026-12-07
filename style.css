@@ -1,19 +1,19 @@
-/* style.css : Headphone Finder */
+/* Headphone Finder styles */
 
 :root {
     --bg: #1C1C1C;
     --surface: #2E2E2E;
     --ink: #0073D0;
     --white: #fff;
-    --muted: #6d675e;        /* grey labels and small text */
-    --subtitle: #bdb6aa;     /* header subtitle */
-    --line: #e2ddd4;         /* button and input borders */
-    --accent: #6D9BC3;       /* primary button, focus, switch on */
-    --ok: #1f6b33;           /* success message text */
-    --error: #9a2a1a;        /* error message and delete button */
-    --error-line: #e8c3bc;   /* delete button border */
-    --track: #cfc8bc;        /* switch track when off */
-    --photo-bg: #ece7df;     /* behind product images */
+    --muted: #6d675e;
+    --subtitle: #bdb6aa;
+    --line: #e2ddd4;
+    --accent: #6D9BC3;
+    --ok: #1f6b33;
+    --error: #9a2a1a;
+    --error-line: #e8c3bc;
+    --track: #cfc8bc;
+    --photo-bg: #ece7df;
     --shadow: rgba(0, 0, 0, .3);
 }
 
@@ -90,7 +90,7 @@ h2 { font-size: 1.2rem; margin: 0 0 16px; }
 .label { color: var(--muted); font-size: .9rem; margin-right: 4px; }
 .label.sep { margin-left: 12px; }
 
-/* Edit on/off switch */
+/* Edit switch */
 .switch {
     display: inline-flex;
     align-items: center;
@@ -121,13 +121,12 @@ h2 { font-size: 1.2rem; margin: 0 0 16px; }
 .switch.on .track { background: var(--accent); }
 .switch.on .knob { left: 23px; }
 
-/* Panels: shared look for the card, grid tiles, empty message and insert form */
+/* panels */
 .card, .tile, .empty, .insert {
     background: var(--surface);
     border-radius: 14px;
 }
 
-/* Photo boxes: image centered on a light background */
 .photo, .tile-photo {
     background: var(--photo-bg);
     display: flex;
@@ -182,16 +181,16 @@ select {
 input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 input[type="file"] { display: block; margin-top: 6px; font: inherit; font-size: .9rem; }
 
-/* View mode: the fields look like plain text, not inputs */
+/* read-only mode: inputs look like plain text */
 fieldset:disabled input,
 fieldset:disabled select {
     border-color: transparent;
     background: transparent;
-    padding: 0;               /* no box padding, so the value sits right under its title */
+    padding: 0;
     margin-top: 2px;
     color: var(--ink);
     -webkit-text-fill-color: var(--ink);
-    font-size: 1rem;          /* every value the same size and weight */
+    font-size: 1rem;
     font-weight: 500;
     line-height: 1.5;
     opacity: 1;
@@ -199,7 +198,6 @@ fieldset:disabled select {
 }
 fieldset:disabled .radio-row input { display: none; }
 fieldset:disabled .radio-row label:not(:has(input:checked)) { display: none; }
-/* Wireless: title on top, value underneath, like the other fields */
 fieldset:disabled .radio-row { flex-direction: column; align-items: flex-start; gap: 2px; }
 fieldset:disabled .radio-row label { font-weight: 500; }
 
@@ -244,7 +242,7 @@ fieldset:disabled .radio-row label { font-weight: 500; }
 
 .delete { text-align: center; margin-bottom: 32px; }
 
-/* Grid view: as many 200px+ columns as fit the screen */
+/* Grid view */
 .items-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -261,8 +259,8 @@ fieldset:disabled .radio-row label { font-weight: 500; }
     transition: border-color .15s, transform .15s;
 }
 .tile:hover { border-color: var(--accent); transform: translateY(-2px); }
-.tile-body { padding: 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }   /* flex: 1 fills the rest of the card */
-.tile-photo { aspect-ratio: 1/1; overflow: hidden; }   /* overflow keeps tall images from stretching the box */
+.tile-body { padding: 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.tile-photo { aspect-ratio: 1/1; overflow: hidden; }
 .tile-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile-brand { color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .tile-model { font-size: 1.05rem; line-height: 1.3; }
@@ -302,7 +300,7 @@ fieldset:disabled .radio-row label { font-weight: 500; }
     padding-bottom: 32px;
 }
 
-/* Phones */
+/* mobile */
 @media (max-width: 720px) {
     .card { grid-template-columns: 1fr; }
     .photo { min-height: 220px; }
